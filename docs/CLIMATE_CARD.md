@@ -27,6 +27,7 @@ grid_options:
 
 - Gebruik voor `vertical_entity` uitsluitend de aparte selectie voor de verticale blaasrichting. De kaart gebruikt de aangeboden opties en `select.select_option`.
 - De toegestane standen zijn `heat`, `cool`, `dry`, `fan_only` en `off`. De ventilator ondersteunt `Automatic` en `1` t/m `5`. Alleen ondersteunde waarden zijn bedienbaar. Presets volgen `preset_modes`.
+- De accentkleur volgt de bevestigde, beschikbare HVAC-status: oranje (verwarmen), blauw (koelen), turquoise (drogen), groen (ventileren), neutraal grijs (uit/offline). Een lopende opdracht wijzigt de kleur niet optimistisch.
 - De temperatuurknoppen vereisen geldige waarden voor `temperature`, `min_temp`, `max_temp` en `target_temp_step`. Controleer ook `supported_features` en de registratie van de overeenkomstige klimaatservices in een geïsoleerde testomgeving.
 - De laatst ontvangen status bepaalt de weergave. Een tweede opdracht wacht op een geslaagde serviceaanroep én bijpassende status. Na een fout of acht seconden zonder bevestiging blijft bediening geblokkeerd tot de betreffende entiteit een nieuwe status levert. Er volgt geen automatische herhaling.
 - Bij een ontbrekende klimaatentiteit, ongeldige modus of verbroken verbinding is bediening geblokkeerd. Ontbreekt alleen de verticale selectie, dan blijft de klimaatbediening beschikbaar.

@@ -17,11 +17,12 @@ const stepper = `<div class="steps">
 const template = document.createElement("template");
 template.innerHTML = `<style>
   :host { display:block; height:100%; min-height:120px; container-type:size; --surface:#202124; --well:#2a2b2e; --ink:#f2f3f5;
-    --muted:#bbc0c8; --accent:#9bcaff; --tint:#263d55; color:var(--ink);
+    --muted:#bbc0c8; --accent:#c4cbd3; --tint:#353a42; color:var(--ink);
     font: 15px/1.3 Roboto, system-ui, sans-serif; font-variant-numeric:tabular-nums }
   :host([mode=heat]) { --accent:#ffbd88; --tint:#503526 }
+  :host([mode=cool]) { --accent:#9bcaff; --tint:#263d55 }
   :host([mode=dry]) { --accent:#86e2d4; --tint:#1f433f }
-  :host([mode=fan_only]) { --accent:#c6bbff; --tint:#393556 }
+  :host([mode=fan_only]) { --accent:#86e3aa; --tint:#234738 }
   * { box-sizing:border-box }
   button,select { color:inherit; font:inherit; cursor:pointer; padding:0; border:0;
     background:var(--well); border-radius:14px; min-height:46px; touch-action:manipulation }
@@ -279,7 +280,9 @@ class GeckoClimateCard extends HTMLElement {
       this.failure ? "Niet bevestigd · wacht op status" : "";
     const status = warning || (this.pending ? "Wacht op bevestiging…" :
       [mode[1], FANS.includes(a.fan_mode) ? a.fan_mode : null].filter(Boolean).join(" · "));
-    if (this.getAttribute("mode") !== mode?.[0]) this.setAttribute("mode", mode?.[0] || "");
+    // Accent follows confirmed available HA state, never an optimistic tap or stale offline state.
+    const displayMode = ready ? mode[0] : "unavailable";
+    if (this.getAttribute("mode") !== displayMode) this.setAttribute("mode", displayMode);
     fill(".name", this.config.name || a.friendly_name || "Klimaat");
     fill(".status", status);
     fill(".target", format(a.temperature));

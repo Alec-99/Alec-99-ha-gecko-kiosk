@@ -71,14 +71,21 @@ async function exerciseClimate(f) {
       calls[n].data.entity_id === (field === "option" ? vertical : entity), "call "+key+" "+value);
     check(!card.pending && !card.failure, "confirmation "+key);
   };
+  const palette = {heat:"#ffbd88",cool:"#9bcaff",dry:"#86e2d4",fan_only:"#86e3aa",off:"#c4cbd3",unavailable:"#c4cbd3"};
+  const checkPalette = mode => check(card.getAttribute("mode") === mode &&
+    getComputedStyle(card).getPropertyValue("--accent").trim() === palette[mode] &&
+    (mode === "unavailable" || $('[data-mode="'+mode+'"]').getAttribute("aria-pressed") === "true"), "accent "+mode);
   const inactive = () => root.querySelectorAll("select:enabled,[data-step]:enabled,[data-mode]:enabled,[data-fan]:enabled").length === 0;
   check(!root.querySelector("dialog").open,"starts closed");
   $(".title").click();
   check($("dialog").open && $(".current").textContent === "20 °C" && $(".target").textContent === "21 °C","open");
   check(Array.from(root.querySelectorAll("[data-mode]"),b=>b.dataset.mode).join() === "heat,cool,dry,fan_only,off","modes");
   check(Array.from(root.querySelectorAll("[data-fan]"),b=>b.dataset.fan).join() === "Automatic,1,2,3,4,5","fans");
-  for (const id of ["heat","cool","dry","fan_only","off"])
+  checkPalette("off");
+  for (const id of ["heat","cool","dry","fan_only","off"]) {
     await assertCall(() => $('[data-mode="'+id+'"]').click(),"climate.set_hvac_mode","hvac_mode",id);
+    checkPalette(id);
+  }
   for (const value of ["1","2","3","4","5","Automatic"])
     await assertCall(() => $('[data-fan="'+value+'"]').click(),"climate.set_fan_mode","fan_mode",value);
   await assertCall(() => $(inc).click(),"climate.set_temperature","temperature",21.5);
@@ -118,6 +125,7 @@ async function exerciseClimate(f) {
   check($("#vertical").disabled && !$(inc).disabled,"separate unavailable");
   states[vertical].state="Laag";
   host.connected=false; sync(); $(inc).click(); check(inactive() && $(".current").textContent==="—","offline");
+  checkPalette("unavailable");
   host.connected=true; host.connection.connected=false; sync(); check(inactive(),"socket down");
   host.connection.connected=true;
   for (const state of ["unavailable","unknown","auto","heat_cool"]) {
